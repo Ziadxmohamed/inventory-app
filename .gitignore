@@ -8,3 +8,6 @@ exports/*.xlsx
 
 .vercel
 .env*
+
+# Local Netlify folder
+.netlify
