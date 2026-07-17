@@ -101,6 +101,31 @@ input:focus, select:focus, textarea:focus {
   text-align: left;
   text-shadow: none;
 }
+.math-keypad {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  direction: ltr;
+}
+.math-keypad button {
+  min-height: 52px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 24px;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.math-keypad button:active {
+  background: var(--color-primary-soft);
+  transform: translateY(1px);
+}
+.math-keypad .danger-key {
+  color: var(--color-danger);
+  font-size: 15px;
+}
 
 .primary, .save, .secondary, .icon-btn {
   min-height: 48px;

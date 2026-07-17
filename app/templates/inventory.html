@@ -50,6 +50,16 @@
   <label>Last Quantity
     <input id="quantity" name="last_quantity" class="qty" type="text" inputmode="decimal" placeholder="0 or 1+1 or 2*2">
   </label>
+  <div class="math-keypad" id="mathKeypad" aria-label="Quantity operations">
+    <button type="button" data-qty-key="+" aria-label="Plus">+</button>
+    <button type="button" data-qty-key="-" aria-label="Minus">−</button>
+    <button type="button" data-qty-key="*" aria-label="Multiply">×</button>
+    <button type="button" data-qty-key="/" aria-label="Divide">÷</button>
+    <button type="button" data-qty-key="(" aria-label="Open parenthesis">(</button>
+    <button type="button" data-qty-key=")" aria-label="Close parenthesis">)</button>
+    <button type="button" data-qty-action="backspace" aria-label="Delete last character">⌫</button>
+    <button type="button" data-qty-action="clear" class="danger-key">Clear</button>
+  </div>
   <div class="expression-strip" id="expressionStrip" hidden>
     <span>Saved operation: <strong id="savedExpressionText"></strong></span>
     <button class="secondary" type="button" id="useTotalBtn">Use total</button>

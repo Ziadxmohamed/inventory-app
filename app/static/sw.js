@@ -1,4 +1,4 @@
-const CACHE_NAME = "inventory-shell-v19";
+const CACHE_NAME = "inventory-shell-v20";
 const ASSETS = [
   "/static/styles.css",
   "/static/inventory.js",

@@ -6,6 +6,7 @@ const results = document.querySelector("#results");
 const selectedBox = document.querySelector("#selectedItem");
 const unitHelp = document.querySelector("#unitHelp");
 const quantity = document.querySelector("#quantity");
+const mathKeypad = document.querySelector("#mathKeypad");
 const note = document.querySelector("#note");
 const expiry = document.querySelector("#expiry");
 const quickDates = document.querySelector("#quickDates");
@@ -471,6 +472,30 @@ addItemForm.addEventListener("submit", async event => {
 
 quantity.addEventListener("input", updateComputed);
 quantity.addEventListener("input", saveDraft);
+mathKeypad?.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+
+  const start = quantity.selectionStart ?? quantity.value.length;
+  const end = quantity.selectionEnd ?? start;
+  const action = button.dataset.qtyAction;
+  const key = button.dataset.qtyKey;
+
+  if (action === "clear") {
+    quantity.value = "";
+  } else if (action === "backspace") {
+    if (start !== end) {
+      quantity.setRangeText("", start, end, "end");
+    } else if (start > 0) {
+      quantity.setRangeText("", start - 1, start, "end");
+    }
+  } else if (key) {
+    quantity.setRangeText(key, start, end, "end");
+  }
+
+  quantity.dispatchEvent(new Event("input", { bubbles: true }));
+  quantity.focus({ preventScroll: true });
+});
 quantity.addEventListener("keydown", event => {
   if (event.key === "Enter") {
     event.preventDefault();
