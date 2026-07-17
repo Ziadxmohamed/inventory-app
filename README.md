@@ -44,6 +44,8 @@ The FastAPI app is still using local SQLite unless it is switched to a Supabase 
 
 ## Free cloud deployment
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Ziadxmohamed/inventory-app)
+
 The included `Dockerfile` can be deployed as a web service on Koyeb or Render.
 
 Set these secrets in the hosting dashboard instead of uploading `.env`:

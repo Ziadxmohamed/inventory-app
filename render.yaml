@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: inventory-app
+    runtime: docker
+    plan: free
+    region: frankfurt
+    repo: https://github.com/Ziadxmohamed/inventory-app
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /login
+    autoDeployTrigger: commit
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
