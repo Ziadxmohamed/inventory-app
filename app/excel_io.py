@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from copy import copy
 from datetime import date
+import os
 from pathlib import Path
+import tempfile
 from typing import Iterable
 
 from openpyxl import load_workbook
@@ -180,7 +182,7 @@ def export_stock_form(
         for column, width in widths.items():
             missing_ws.column_dimensions[column].width = width
 
-    out_dir = ROOT / "exports"
+    out_dir = Path(tempfile.gettempdir()) / "inventory-exports" if os.environ.get("VERCEL") else ROOT / "exports"
     out_dir.mkdir(exist_ok=True)
     safe_branch = "".join(ch for ch in branch_code if ch.isalnum() or ch in ("-", "_")) or "branch"
     out_path = out_dir / f"stock-form-{safe_branch}-{date.today().isoformat()}.xlsx"

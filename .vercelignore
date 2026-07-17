@@ -1,0 +1,9 @@
+.env
+.tools/
+.git/
+.agents/
+__pycache__/
+*.pyc
+*.log
+data/
+exports/

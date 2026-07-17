@@ -248,7 +248,14 @@ def login(request: Request, username: str = Form(...), password: str = Form(...)
     if not user or not verify_password(password.strip(), user["password_hash"]):
         return templates.TemplateResponse(request, "login.html", {"error": "اسم المستخدم أو كلمة المرور غير صحيحة"}, status_code=401)
     response = RedirectResponse("/inventory", status_code=303)
-    response.set_cookie("session", create_session(int(user["id"])), httponly=True, samesite="lax")
+    response.set_cookie(
+        "session",
+        create_session(int(user["id"])),
+        httponly=True,
+        samesite="lax",
+        secure=request.url.scheme == "https",
+        max_age=60 * 60 * 24 * 7,
+    )
     return response
 
 
