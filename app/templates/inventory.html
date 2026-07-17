@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% set title = "Inventory" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Inventory Count</h1>
+    <p>{{ user.branch_name or user.branch_id }}</p>
+  </div>
+  <div id="syncState" class="status">Ready</div>
+</section>
+
+<section class="panel session-panel">
+  <div>
+    <span class="eyebrow">Current count</span>
+    <strong id="sessionName">{{ active_session.name if active_session else "No open count" }}</strong>
+    <small id="sessionMeta">{{ ("Session #" ~ active_session.id ~ " | " ~ active_session.count_date) if active_session else "Start a count before saving items" }}</small>
+  </div>
+  <div class="session-actions">
+    <button class="primary" type="button" id="startSessionBtn">Start Count</button>
+    <form method="post" action="/export" id="activeExportForm" {% if not active_session %}hidden{% endif %}>
+      <input type="hidden" name="branch_id" id="activeExportBranch" value="{{ user.branch_id }}">
+      <input type="hidden" name="session_id" id="activeExportSession" value="{{ active_session.id if active_session else "" }}">
+      <button class="secondary" type="submit" id="exportActiveBtn">Export Excel</button>
+    </form>
+    <button class="secondary" type="button" id="closeSessionBtn">End Count</button>
+  </div>
+</section>
+
+<form id="inventoryForm" class="panel stack" autocomplete="off">
+  <input type="hidden" id="sessionId" value="{{ active_session.id if active_session else "" }}">
+
+  <label>Branch
+    <select name="branch_id" id="branch" data-can-choose="{{ 'true' if user.role == 'admin' else 'false' }}" {% if user.role != 'admin' or active_session %}disabled{% endif %}>
+      {% for branch in branches %}
+      <option value="{{ branch.branch_code }}" {% if branch.branch_code == user.branch_id %}selected{% endif %}>{{ branch.branch_name }} - {{ branch.branch_code }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <div class="search-box">
+    <label>Search item
+      <input id="search" inputmode="search" placeholder="Item name or code">
+    </label>
+    <div id="results" class="results" hidden></div>
+  </div>
+
+  <div id="selectedItem" class="item-summary muted">No item selected yet</div>
+  <div id="unitHelp" class="unit-help">Select an item to see unit, description, and ratio conversion.</div>
+
+  <label>Last Quantity
+    <input id="quantity" name="last_quantity" class="qty" type="text" inputmode="decimal" placeholder="0 or 1+1 or 2*2">
+  </label>
+  <div class="expression-strip" id="expressionStrip" hidden>
+    <span>Saved operation: <strong id="savedExpressionText"></strong></span>
+    <button class="secondary" type="button" id="useTotalBtn">Use total</button>
+  </div>
+  <div class="quantity-metrics">
+    <div>
+      <span>Total</span>
+      <strong id="quantityTotal">0</strong>
+    </div>
+  </div>
+
+  <label>Note
+    <textarea id="note" name="note" rows="3"></textarea>
+  </label>
+
+  <label>Expiration Date
+    <input id="expiry" name="expiration_date" type="date">
+  </label>
+  <div class="chips" id="quickDates">
+    <button type="button" data-offset="none">No Expiry ✓</button>
+    <button type="button" data-months="1">+1M</button>
+    <button type="button" data-months="3">+3M</button>
+    <button type="button" data-months="6">+6M</button>
+    <button type="button" data-years="1">+1Y</button>
+  </div>
+
+  <button class="save" type="submit">Save</button>
+</form>
+
+<section class="panel progress-panel">
+  <div class="progress-head">
+    <div>
+      <span class="eyebrow">Count progress</span>
+      <strong id="progressText">0 / 0</strong>
+    </div>
+    <div class="progress-pills">
+      <span id="countedPill">Counted 0</span>
+      <span id="uncountedPill">Not counted 0</span>
+    </div>
+  </div>
+  <div class="counted-title">Counted items</div>
+  <div id="countedView" class="mini-list"></div>
+  <div class="pager">
+    <button class="secondary" type="button" id="prevCounted">Previous</button>
+    <span id="countedPageInfo">Page 1 / 1</span>
+    <button class="secondary" type="button" id="nextCounted">Next</button>
+  </div>
+</section>
+
+<div class="modal-backdrop" id="startCountModal" hidden>
+  <form class="modal-sheet stack" id="startCountForm">
+    <div class="modal-head">
+      <h2>Start Count</h2>
+      <button class="icon-btn" type="button" id="closeStartCount" aria-label="Close">×</button>
+    </div>
+    <label>Count Name
+      <input name="name" id="startCountName" required>
+    </label>
+    <label>Count Date
+      <input name="count_date" id="startCountDate" type="date" required>
+    </label>
+    <div class="modal-actions">
+      <button class="primary" type="submit">Start</button>
+      <button class="secondary" type="button" id="cancelStartCount">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal-backdrop" id="confirmModal" hidden>
+  <form class="modal-sheet stack" id="confirmForm">
+    <div class="modal-head">
+      <h2 id="confirmTitle">Confirm</h2>
+      <button class="icon-btn" type="button" id="closeConfirm" aria-label="Close">×</button>
+    </div>
+    <p id="confirmText">Are you sure?</p>
+    <div class="modal-actions">
+      <button class="primary" type="submit" id="confirmOk">OK</button>
+      <button class="secondary" type="button" id="confirmCancel">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal-backdrop" id="addItemModal" hidden>
+  <form class="modal-sheet stack" id="addItemForm">
+    <div class="modal-head">
+      <h2>Add New Item</h2>
+      <button class="icon-btn" type="button" id="closeAddItem" aria-label="Close">×</button>
+    </div>
+    <label>Code <input name="code" placeholder="Optional"></label>
+    <label>Item Name <input name="item_name" required></label>
+    <label>Category
+      <select name="category">
+        <option value="">No category</option>
+        {% for category in categories %}
+        <option value="{{ category }}">{{ category }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Unit
+      <select name="unit">
+        <option value="">No unit</option>
+        {% for unit in units %}
+        <option value="{{ unit }}">{{ unit }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Description <input name="description"></label>
+    <label>Ratio <input name="ratio" type="number" step="any" inputmode="decimal" required value="1"></label>
+    <button class="primary" type="submit">Save Item</button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/inventory.js"></script>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% set title = "تصدير" %}
+{% block content %}
+<section class="page-head">
+  <h1>تصدير Stock Form</h1>
+  <p>الملف الناتج يستخدم قالب الإكسل الأصلي.</p>
+</section>
+<form method="post" action="/export" class="panel stack">
+  <label>الفرع
+    <select name="branch_id" {% if user.role != 'admin' %}readonly{% endif %}>
+      {% for branch in branches %}
+      <option value="{{ branch.branch_code }}" {% if branch.branch_code == user.branch_id %}selected{% endif %}>{{ branch.branch_name }} - {{ branch.branch_code }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Head Name <input name="head_name"></label>
+  <label>Nurse Name <input name="nurse_name"></label>
+  <button class="primary" type="submit">Generate Excel</button>
+</form>
+{% endblock %}

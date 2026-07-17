@@ -1,0 +1,8 @@
+.env
+.git
+.agents
+__pycache__/
+*.py[cod]
+*.log
+data/*.db
+exports/*.xlsx

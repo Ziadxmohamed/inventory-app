@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% set title = "صنف جديد" %}
+{% block content %}
+<section class="page-head">
+  <h1>إضافة صنف جديد</h1>
+</section>
+<form method="post" action="/add-item" class="panel stack">
+  <label>Code <input name="code" required></label>
+  <label>Item Name <input name="item_name" required></label>
+  <label>Category <input name="category"></label>
+  <label>Unit <input name="unit"></label>
+  <label>Description <input name="description"></label>
+  <label>Ratio <input name="ratio" type="number" step="any" inputmode="decimal" required value="1"></label>
+  <button class="primary" type="submit">حفظ الصنف</button>
+</form>
+{% endblock %}

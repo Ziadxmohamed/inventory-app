@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% set title = "History" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Count History</h1>
+    <p>Closed and active counts for selected branch</p>
+  </div>
+</section>
+
+<form class="panel stack history-filter" method="get" action="/history">
+  <label>Branch
+    <select name="branch_id" onchange="this.form.submit()" {% if user.role != 'admin' %}disabled{% endif %}>
+      {% for branch in branches %}
+      <option value="{{ branch.branch_code }}" {% if branch.branch_code == selected_branch %}selected{% endif %}>{{ branch.branch_name }} - {{ branch.branch_code }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% if user.role != 'admin' %}
+  <input type="hidden" name="branch_id" value="{{ selected_branch }}">
+  {% endif %}
+</form>
+
+<section class="history-layout">
+  <div class="panel">
+    <div class="progress-head">
+      <div>
+        <span class="eyebrow">Selected count</span>
+        <strong>{{ selected_count }} counted items</strong>
+      </div>
+      {% if selected_session %}
+      <form method="post" action="/export">
+        <input type="hidden" name="branch_id" value="{{ selected_branch }}">
+        <input type="hidden" name="session_id" value="{{ selected_session }}">
+        <button class="primary" type="submit">Export This Count</button>
+      </form>
+      {% endif %}
+    </div>
+    <div class="mini-row muted">Item details are kept in the Excel export.</div>
+  </div>
+
+  <div class="panel mini-list">
+    {% if sessions %}
+      {% for session in sessions %}
+      <a class="mini-row {{ 'selected' if session.id == selected_session else '' }}" href="/history?branch_id={{ selected_branch }}&session_id={{ session.id }}">
+        <strong>{{ session.name }}</strong>
+        <span>{{ session.status }} | {{ session.counted_items or 0 }} items | Count date {{ session.count_date or session.created_at }}</span>
+      </a>
+      {% endfor %}
+    {% else %}
+      <div class="mini-row muted">No count sessions yet.</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

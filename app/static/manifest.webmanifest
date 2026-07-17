@@ -1,0 +1,9 @@
+{
+  "name": "Inventory Counting",
+  "short_name": "Stock Count",
+  "start_url": "/inventory",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#0F6B62",
+  "icons": []
+}

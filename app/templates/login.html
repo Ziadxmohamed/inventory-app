@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="login-body">
+  <main class="login-panel">
+    <h1>Stock Count</h1>
+    <p>Inventory team login</p>
+    {% if error %}<div class="alert danger">{{ error }}</div>{% endif %}
+    <form method="post" action="/login" class="stack">
+      <label>Username
+        <input name="username" autocomplete="username" required autofocus>
+      </label>
+      <label>Password
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <label class="inline-check">
+        <input type="checkbox" id="showPassword">
+        Show password
+      </label>
+      <button class="primary" type="submit">Login</button>
+    </form>
+  </main>
+  <script>
+    const showPassword = document.querySelector("#showPassword");
+    const password = document.querySelector("#password");
+    showPassword.addEventListener("change", () => {
+      password.type = showPassword.checked ? "text" : "password";
+    });
+  </script>
+</body>
+</html>
