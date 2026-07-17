@@ -1,0 +1,8 @@
+[build]
+  publish = "netlify-site"
+
+[[redirects]]
+  from = "/*"
+  to = "https://inventory-app-topaz-omega.vercel.app/:splat"
+  status = 200
+  force = true
