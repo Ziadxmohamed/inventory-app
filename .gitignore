@@ -5,3 +5,6 @@ __pycache__/
 *.log
 data/*.db
 exports/*.xlsx
+
+.vercel
+.env*
